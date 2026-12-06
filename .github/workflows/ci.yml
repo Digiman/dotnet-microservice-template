@@ -39,6 +39,19 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
+      # Installs the Aspire CLI. The AppHost requires the CLI bundle (DCP and dashboard)
+      # to build - without it Aspire.Hosting.AppHost fails with error ASPIRE009.
+      - name: Install Aspire CLI
+        run: |
+          curl -fsSL https://aspire.dev/install.sh | bash
+          aspire_bin="$(command -v aspire || true)"
+          if [ -z "$aspire_bin" ]; then
+            echo "The aspire CLI was not found on PATH after the installation" >&2
+            exit 1
+          fi
+          echo "$(dirname "$aspire_bin")" >> "$GITHUB_PATH"
+          aspire --version
+
       # Cache NuGet packages between builds to speed up restore
       - name: Cache NuGet packages
         uses: actions/cache@v6
