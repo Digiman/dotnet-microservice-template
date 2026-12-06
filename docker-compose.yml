@@ -20,7 +20,7 @@ services:
 
   seq:
     container_name: service-seq
-    image: datalust/seq:2026.1
+    image: datalust/seq:2026.2
     environment:
       - ACCEPT_EULA=Y
       # Seq 2026+ requires first-run auth setup; disable it for the local dev sink
@@ -31,7 +31,7 @@ services:
   # receives OTLP from the app and fans the signals out to the backends
   otel-collector:
     container_name: service-otel-collector
-    image: otel/opentelemetry-collector-contrib:0.161.0
+    image: otel/opentelemetry-collector-contrib:0.166.0
     volumes:
       - ./docker/otel-collector/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
     depends_on:
@@ -42,7 +42,7 @@ services:
   # metrics storage - scrapes the collector's Prometheus exporter
   prometheus:
     container_name: service-prometheus
-    image: prom/prometheus:v3.13.4
+    image: prom/prometheus:v3.16.0
     ports:
       - 9090:9090
     volumes:
@@ -52,7 +52,7 @@ services:
   # traces storage - receives OTLP gRPC from the collector
   tempo:
     container_name: service-tempo
-    image: grafana/tempo:3.0.3
+    image: grafana/tempo:3.1.1
     command: [ "-config.file=/etc/tempo/tempo.yaml" ]
     ports:
       - 3200:3200
@@ -63,7 +63,7 @@ services:
   # logs storage - receives OTLP logs from the collector
   loki:
     container_name: service-loki
-    image: grafana/loki:3.7.2
+    image: grafana/loki:3.7.11
     command: [ "-config.file=/etc/loki/loki-config.yaml" ]
     ports:
       - 3100:3100
@@ -74,7 +74,7 @@ services:
   # the same Aspire dashboard UI as under `aspire run`, fed by the collector
   aspire-dashboard:
     container_name: service-aspire-dashboard
-    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.5
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6
     ports:
       - 18888:18888
     environment:
@@ -84,7 +84,7 @@ services:
   # UI over the stored metrics (Prometheus) and traces (Tempo), no login for local dev
   grafana:
     container_name: service-grafana
-    image: grafana/grafana:13.2
+    image: grafana/grafana:13.3
     ports:
       - 3000:3000
     environment:

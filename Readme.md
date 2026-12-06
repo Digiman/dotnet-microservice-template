@@ -52,7 +52,7 @@ The diagram is editable in
 
 Application developed and used next technologies (on the backend) and components:
 
-* .NET 10 (LTS) - see [`global.json`](global.json) for the pinned SDK version
+* .NET 11 (STS) - see [`global.json`](global.json) for the pinned SDK version
 * [.NET Aspire](https://aspire.dev/) for local orchestration (AppHost + service defaults)
 * Docker observability stack: [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), [Grafana](https://grafana.com/oss/grafana/), [Prometheus](https://prometheus.io/), [Tempo](https://grafana.com/oss/tempo/), [Loki](https://grafana.com/oss/loki/)
 * API Key authentication (custom handler) with Swagger UI / Scalar integration
@@ -357,7 +357,7 @@ dotnet test --filter "FullyQualifiedName~RateLimiting"
 ## Build Process for Local Development
 
 * You have Docker installed - ideally latest version of the tool.
-* You have .NET 10 installed (SDK and runtime). The required version is pinned in
+* You have .NET 11 installed (SDK and runtime). The required version is pinned in
   [`global.json`](global.json); run `dotnet --version` inside the repository to verify it resolves.
 * Visual Studio 2022 (17.14+) or JetBrains Rider (2024.1+) or Visual Studio Code as IDE - one of them, better for you, all them is appropriate.
 

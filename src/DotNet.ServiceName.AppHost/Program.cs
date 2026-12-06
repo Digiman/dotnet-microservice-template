@@ -35,7 +35,14 @@ var seq = builder.AddSeq("seq", port: 5341)
 // - the same endpoint is picked up by Program.cs to forward Serilog logs to the dashboard
 // - WaitFor(seq) starts the API after Seq is healthy, so the log sink is reachable from the
 //   very first request
-var api = builder.AddProject<Projects.DotNet_ServiceName_Api>("api", launchProfileName: "aspire")
+//
+// Since Aspire 17 the API is registered by path (AddDotnetProject) instead of a typed
+// AddProject<T> - the typed API and the Aspire.AppHost.Sdk are deprecated. The path is
+// relative to the AppHost project directory.
+var api = builder.AddDotnetProject("api", "../DotNet.ServiceName.Api/DotNet.ServiceName.Api.csproj", options =>
+    {
+        options.LaunchProfileName = "aspire";
+    })
     .WithExternalHttpEndpoints()
     .WaitFor(seq);
 
