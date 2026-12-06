@@ -15,40 +15,43 @@ processors:
   batch:
 
 exporters:
-  # traces
-  otlp/tempo:
+  # traces - the otlp/otlphttp exporter names are deprecated aliases of
+  # otlp_grpc/otlp_http in recent collector versions
+  otlp_grpc/tempo:
     endpoint: tempo:4317
     tls:
       insecure: true
 
   # the same dashboard UI as under `aspire run`, fed by the collector
-  otlp/aspire-dashboard:
+  otlp_grpc/aspire-dashboard:
     endpoint: aspire-dashboard:18889
     tls:
       insecure: true
 
   # logs - pushed as OTLP to Loki's native OTLP endpoint
-  otlphttp/loki:
+  otlp_http/loki:
     endpoint: http://loki:3100/otlp
 
-  # metrics - scraped by Prometheus; the conversion turns the service.name resource
-  # attribute into a metric label, so Grafana can filter by service
+  # metrics - scraped by Prometheus; the exporter adds every resource attribute
+  # (including service.name) as a metric label, so Grafana can filter by service
+  # (resource_to_telemetry_conversion is deprecated and disabled by feature gate in
+  # recent collector versions - resource_constant_labels is its replacement)
   prometheus:
     endpoint: 0.0.0.0:8889
-    resource_to_telemetry_conversion:
-      enabled: true
+    resource_constant_labels:
+      included: [ "*" ]
 
 service:
   pipelines:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [otlp/tempo, otlp/aspire-dashboard]
+      exporters: [otlp_grpc/tempo, otlp_grpc/aspire-dashboard]
     metrics:
       receivers: [otlp]
       processors: [batch]
-      exporters: [prometheus, otlp/aspire-dashboard]
+      exporters: [prometheus, otlp_grpc/aspire-dashboard]
     logs:
       receivers: [otlp]
       processors: [batch]
-      exporters: [otlphttp/loki, otlp/aspire-dashboard]
+      exporters: [otlp_http/loki, otlp_grpc/aspire-dashboard]

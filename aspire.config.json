@@ -1,5 +1,8 @@
 {
   "appHost": {
     "path": "src/DotNet.ServiceName.AppHost/DotNet.ServiceName.AppHost.csproj"
+  },
+  "sdk": {
+    "version": "17.0.1"
   }
 }
