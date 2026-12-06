@@ -49,6 +49,9 @@ jobs:
     - name: Install Aspire CLI
       run: |
         curl -fsSL https://aspire.dev/install.sh | bash
+        # The install script's PATH export only affects the piped subshell, so
+        # make the CLI visible to this step and to subsequent steps explicitly.
+        export PATH="$HOME/.aspire/bin:$PATH"
         aspire_bin="$(command -v aspire || true)"
         if [ -z "$aspire_bin" ]; then
           echo "The aspire CLI was not found on PATH after the installation" >&2
