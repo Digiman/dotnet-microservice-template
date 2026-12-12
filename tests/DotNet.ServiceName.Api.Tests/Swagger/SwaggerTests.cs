@@ -23,7 +23,7 @@ public sealed class SwaggerTests
     {
         using var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/swagger/v1/swagger.json");
+        var response = await client.GetAsync("/swagger/v1/swagger.json", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -33,7 +33,7 @@ public sealed class SwaggerTests
     {
         using var client = _factory.CreateClient();
 
-        var json = await client.GetStringAsync("/swagger/v1/swagger.json");
+        var json = await client.GetStringAsync("/swagger/v1/swagger.json", TestContext.Current.CancellationToken);
         using var document = JsonDocument.Parse(json);
 
         var securitySchemes = document.RootElement.GetProperty("components").GetProperty("securitySchemes");
@@ -49,7 +49,7 @@ public sealed class SwaggerTests
     {
         using var client = _factory.CreateClient();
 
-        var json = await client.GetStringAsync("/swagger/v1/swagger.json");
+        var json = await client.GetStringAsync("/swagger/v1/swagger.json", TestContext.Current.CancellationToken);
         using var document = JsonDocument.Parse(json);
 
         var security = document.RootElement.GetProperty("security");
@@ -64,7 +64,7 @@ public sealed class SwaggerTests
     {
         using var client = _factory.CreateClient();
 
-        var json = await client.GetStringAsync("/swagger/v1/swagger.json");
+        var json = await client.GetStringAsync("/swagger/v1/swagger.json", TestContext.Current.CancellationToken);
         using var document = JsonDocument.Parse(json);
 
         var valuesPath = document.RootElement.GetProperty("paths").GetProperty("/api/v1/values");

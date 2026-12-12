@@ -21,7 +21,7 @@ public sealed class RateLimitingTests
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/status");
             request.Headers.Add(ApiTestFactory.ApiKeyHeader, ApiTestFactory.ApiKey);
-            using var response = await client.SendAsync(request);
+            using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             if (attempt < 2)
             {
@@ -33,7 +33,7 @@ public sealed class RateLimitingTests
             Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
             Assert.True(response.Headers.Contains("Retry-After"));
 
-            using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
             Assert.Equal(429, body.RootElement.GetProperty("status").GetInt32());
             Assert.Equal("Too Many Requests", body.RootElement.GetProperty("title").GetString());
         }
@@ -48,7 +48,7 @@ public sealed class RateLimitingTests
         // more requests than PermitLimit=2 - the health endpoint must stay reachable
         for (var attempt = 0; attempt < 5; attempt++)
         {
-            using var response = await client.GetAsync("/health/live");
+            using var response = await client.GetAsync("/health/live", TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
     }

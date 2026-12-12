@@ -26,7 +26,7 @@ public sealed class CorsTests
         request.Headers.Add("Access-Control-Request-Method", "GET");
         request.Headers.Add("Access-Control-Request-Headers", ApiTestFactory.ApiKeyHeader);
 
-        using var response = await client.SendAsync(request);
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
         Assert.True(response.IsSuccessStatusCode);
         Assert.True(response.Headers.TryGetValues("Access-Control-Allow-Origin", out var origins));
@@ -45,7 +45,7 @@ public sealed class CorsTests
         request.Headers.Add("Origin", AllowedOrigin);
         request.Headers.Add(ApiTestFactory.ApiKeyHeader, ApiTestFactory.ApiKey);
 
-        using var response = await client.SendAsync(request);
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.TryGetValues("Access-Control-Allow-Origin", out var origins));
@@ -60,7 +60,7 @@ public sealed class CorsTests
         request.Headers.Add("Origin", DisallowedOrigin);
         request.Headers.Add(ApiTestFactory.ApiKeyHeader, ApiTestFactory.ApiKey);
 
-        using var response = await client.SendAsync(request);
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.False(response.Headers.TryGetValues("Access-Control-Allow-Origin", out _));

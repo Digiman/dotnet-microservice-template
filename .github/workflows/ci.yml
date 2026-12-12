@@ -72,9 +72,11 @@ jobs:
       - name: Build solution
         run: dotnet build DotNet.ServiceName.sln -c Release --no-restore
 
-      # Runs all tests in the solution
+      # Runs all tests in the solution (xunit.v3 tests run on the Microsoft.Testing
+      # Platform - see the "test" section of global.json, which selects the MTP mode
+      # of dotnet test; solutions are passed with --solution in this mode)
       - name: Run tests
-        run: dotnet test DotNet.ServiceName.sln -c Release --no-build
+        run: dotnet test --solution DotNet.ServiceName.sln -c Release --no-build
 
       # Verifies that the code base is formatted according to .editorconfig rules
       - name: Verify code style

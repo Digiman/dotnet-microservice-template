@@ -23,10 +23,10 @@ public sealed class HealthCheckUiTests : IClassFixture<HealthCheckUiApiTestFacto
     {
         using var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/healthcheck-dashboard");
+        var response = await client.GetAsync("/healthcheck-dashboard", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var page = await response.Content.ReadAsStringAsync();
+        var page = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.Contains("<title>Simple Service - Health Checks Status</title>", page);
     }
 
@@ -35,7 +35,7 @@ public sealed class HealthCheckUiTests : IClassFixture<HealthCheckUiApiTestFacto
     {
         using var client = _factory.CreateClient();
 
-        var page = await (await client.GetAsync("/healthcheck-dashboard")).Content.ReadAsStringAsync();
+        var page = await (await client.GetAsync("/healthcheck-dashboard", TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         var defaultStylesheet = page.IndexOf("healthchecksui-min.css", StringComparison.Ordinal);
         var customStylesheet = page.IndexOf("healthcheck-dashboard.css", StringComparison.Ordinal);
@@ -49,11 +49,11 @@ public sealed class HealthCheckUiTests : IClassFixture<HealthCheckUiApiTestFacto
     {
         using var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/ui/resources/css/healthcheck-dashboard.css");
+        var response = await client.GetAsync("/ui/resources/css/healthcheck-dashboard.css", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/css", response.Content.Headers.ContentType?.MediaType);
-        var styles = await response.Content.ReadAsStringAsync();
+        var styles = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.Contains("--logoImageUrl: url('/images/healthcheck-logo.svg')", styles);
     }
 
@@ -62,7 +62,7 @@ public sealed class HealthCheckUiTests : IClassFixture<HealthCheckUiApiTestFacto
     {
         using var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/images/healthcheck-logo.svg");
+        var response = await client.GetAsync("/images/healthcheck-logo.svg", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("image/svg+xml", response.Content.Headers.ContentType?.MediaType);
@@ -74,11 +74,11 @@ public sealed class HealthCheckUiTests : IClassFixture<HealthCheckUiApiTestFacto
         using var factory = new MissingStylesheetApiTestFactory();
         using var client = factory.CreateClient();
 
-        var response = await client.GetAsync("/healthcheck-dashboard");
+        var response = await client.GetAsync("/healthcheck-dashboard", TestContext.Current.CancellationToken);
 
         // a stylesheet that is not in wwwroot must not break the dashboard
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var page = await response.Content.ReadAsStringAsync();
+        var page = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.DoesNotContain("does-not-exist.css", page);
     }
 }
