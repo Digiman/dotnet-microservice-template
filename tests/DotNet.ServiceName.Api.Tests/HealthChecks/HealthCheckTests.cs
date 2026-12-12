@@ -26,7 +26,7 @@ public sealed class HealthCheckTests
     {
         using var client = _factory.CreateClient();
 
-        var response = await client.GetAsync(path);
+        var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -36,9 +36,9 @@ public sealed class HealthCheckTests
     {
         using var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/health");
+        var response = await client.GetAsync("/health", TestContext.Current.CancellationToken);
 
-        var body = await response.Content.ReadAsStringAsync();
+        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.Contains("Healthy", body);
         Assert.DoesNotContain("Degraded", body);
         Assert.DoesNotContain("Unhealthy", body);
